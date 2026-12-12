@@ -369,7 +369,7 @@ for eye in ["fly", "fly (Rh6 600 nm)", "bee", "human"]:
     dec[eye] = dict(MAE_all=err.mean(), MAE_UV_300_400=err[y < 400].mean(), MAE_vis_400_650=err[y >= 400].mean())
 dec = pd.DataFrame(dec).T.round(1)
 print(f"\n(b) band recovery, 5-fold CV k-NN (n = {sel.sum()}; UV {np.sum(y < 400)}, visible {np.sum(y >= 400)})"
-      " — mean absolute error, nm")
+      " (mean absolute error, nm)")
 print(dec.to_string())
 
 # (c) real opsins vs random eyes: median colour difference between plant pigments
@@ -441,8 +441,10 @@ for ax, (k, n) in zip(axes.flat, hero):
     ax.add_patch(Wedge((0.5, 0.58), 0.38, 90, 270, facecolor=RGB_human[i], edgecolor="#c2c2c2", lw=0.8))
     ax.add_patch(Wedge((0.5, 0.58), 0.38, 270, 90, facecolor=RGB_fly[i], edgecolor="#c2c2c2", lw=0.8))
     ax.plot([0.5, 0.5], [0.20, 0.96], color="white", lw=1.5)
+    ax.text(0.30, 1.01, "you", ha="center", va="bottom", fontsize=7.5, color=INK2)
+    ax.text(0.70, 1.01, "fly", ha="center", va="bottom", fontsize=7.5, color=INK2)
     ax.set_xlim(0, 1)
-    ax.set_ylim(-0.25, 1)
+    ax.set_ylim(-0.25, 1.1)
     ax.set_aspect("equal")
     ax.text(0.5, 0.10, pretty.get(n, n), ha="center", va="top", fontsize=9, color=INK)
     ax.text(0.5, -0.12, f"ΔS fly {cmp.dS_fly.iloc[i]:.0f} · human {cmp.dS_human.iloc[i]:.0f}",
@@ -610,15 +612,15 @@ for f in sorted(glob.glob(f"{FIG}/0*")):
 # %% [markdown]
 # ## Findings
 #
-# **Data:** 735 compounds with measured absorption spectra — 397 plant pigments (177 flavonoids, 44 carotenoids,
+# **Data:** 735 compounds with measured absorption spectra: 397 plant pigments (177 flavonoids, 44 carotenoids,
 # 24 betaxanthins, 152 chlorophylls) and 338 dyes/common compounds; 405 matched to a PubChem structure.
 #
 # 1. **Chemistry decides the colour, biology decides who sees it.** The size of the conjugated π system tracks the
 #    lowest-energy absorption band (Spearman ρ = 0.58, n = 325, p ≈ 10⁻³⁰). Compounds whose colour only a fly can see
-#    absorb at a median of **336 nm** (IQR 314–359 nm) — just below the ~390 nm edge of human vision.
+#    absorb at a median of **336 nm** (IQR 314 to 359 nm), just below the ~390 nm edge of human vision.
 # 2. **Flavonoids are an insect-only colour.** 157 of 177 flavonoids (89 %) are coloured to a fly (≥ 1 JND from white)
 #    but invisible to us (median ΔS: fly 4.8, bee 4.7, human 0.0). Carotenoids and betaxanthins are coloured for
-#    everyone; 6 blue dyes (e.g. methylene blue) are the reverse — coloured for us, nearly invisible to a fly.
+#    everyone; 6 blue dyes (e.g. methylene blue) are the reverse: coloured for us, nearly invisible to a fly.
 # 3. **Fly metamers are rare, human metamers are everywhere.** Of 195,000 pairs of visible compounds, **26,542** look
 #    identical to humans but clearly different to a fly (2,651 even when both are coloured for us); only **20** pairs
 #    show the opposite.
@@ -627,7 +629,7 @@ for f in sorted(glob.glob(f"{FIG}/0*")):
 #    its *in vivo* peak (~600 nm) the fly becomes the best overall (11.8 / 24.5 nm).
 # 5. **Bees, not fruit flies, look tuned to plant pigments.** For discriminating the 397 plant pigments, the honeybee
 #    opsin set ranks at the **90th percentile** of 1,000 random 3-opsin eyes, the fruit fly set at the **75th** of random
-#    5-opsin eyes — consistent with the bee being a pollinator and *Drosophila* a fruit/yeast feeder.
+#    5-opsin eyes, consistent with the bee being a pollinator and *Drosophila* a fruit/yeast feeder.
 #
 # **Limitations:** pigments are modelled in solution (transmission, peak absorbance 1), not as surfaces such as petals;
 # equal receptor noise (ω = 0.05) for every eye; Govardovskii A1 templates (fly opsins use 3-hydroxyretinal) and an

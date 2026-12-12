@@ -11,7 +11,8 @@
 <p align="center">
   <img src="figures/01_hero_human_vs_fly.png" alt="Fourteen molecules drawn as split discs: the human view on the left, the fruit-fly view on the right" width="920">
 </p>
-<p align="center"><sub>Fourteen real molecules. The left half of each disc is what you would see, the right half is what a fruit fly would see.</sub></p>
+<p align="center"><sub>Fourteen real molecules. The left half of each disc is what you would see, the right half is what a fruit fly would see.<br>
+The fly side is false colour: a yellow tint there means the molecule soaks up UV light, which the fly notices and you don't.</sub></p>
 
 ---
 
@@ -19,8 +20,8 @@ This started with a simple question: if a fruit fly looked at the same molecules
 Flies have two photoreceptors tuned to ultraviolet and we have none, so the short answer is obviously "no". What I
 wanted to know was *how* different their world looks, using real measurements rather than hand-waving.
 
-So I took the measured absorption spectra of 735 molecules — plant pigments such as flavonoids, carotenoids and
-chlorophylls, plus a few hundred common dyes — and ran them through simple models of three eyes: a fruit fly, a
+So I took the measured absorption spectra of 735 molecules (plant pigments such as flavonoids, carotenoids and
+chlorophylls, plus a few hundred common dyes) and ran them through simple models of three eyes: a fruit fly, a
 honeybee and a human.
 
 I made this out of curiosity, with a lot of help from [Claude Code](https://claude.com/claude-code), mostly as a way
@@ -34,7 +35,7 @@ research paper, so please read the numbers below with the caveats further down i
 </p>
 <p align="center"><sub>A single absorption band slides from the UV into the red. <a href="figures/04_absorption_sweep.mp4">MP4 version</a></sub></p>
 
-While the band sits in the UV, around 300–390 nm, you would see a perfectly clear, colourless filter. The fly's Rh3
+While the band sits in the UV, somewhere between 300 and 390 nm, you would see a perfectly clear, colourless filter. The fly's Rh3
 and Rh4 receptors, on the other hand, lose a big share of their light, and to the fly the same filter looks
 distinctly coloured. Once the band moves into the visible range we both see colour again, just not the same one.
 
@@ -98,6 +99,9 @@ To run it locally, install the packages in `requirements.txt` and open `fly_eye_
 This is a simplified model, and it's worth being upfront about where it cuts corners:
 
 - The pigments are treated as **solutions in a cuvette**, not as real surfaces like petals or fruit skin.
+- Everything is drawn at **one fixed strength**, roughly a dilute solution. At that strength most flavonoids look
+  colourless to us, but some of them, quercetin for example, look pale yellow as a solid because the tail of their UV
+  band creeps into the violet. Anthracene, whose absorption stops just short of the visible, stays white either way.
 - Every eye gets the **same receptor noise**, so the differences come purely from where the receptors are tuned.
 - The receptor curves are **standard templates**. Fly opsins actually use a slightly different chromophore, and the
   peak of the fly's Rh6 is still debated, which is why both values appear above.
