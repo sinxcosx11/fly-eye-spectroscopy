@@ -1,0 +1,9 @@
+numpy
+pandas
+scipy
+scikit-learn
+matplotlib
+rdkit
+pillow
+imageio-ffmpeg   # optional: MP4 export of the animation
+jupytext         # optional: convert fly_eye_spectroscopy.py <-> .ipynb

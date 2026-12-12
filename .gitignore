@@ -1,0 +1,4 @@
+# Downloaded third-party data (PhotochemCAD, CVRL, PubChem cache) is fetched by the notebook, not redistributed
+data/
+.ipynb_checkpoints/
+__pycache__/
