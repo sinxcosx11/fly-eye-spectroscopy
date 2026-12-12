@@ -459,9 +459,10 @@ for j, (ax, (k, n)) in enumerate(zip(axes.flat, hero)):
             ha="center", va="top", fontsize=7.5, color=INK2)
 fig.suptitle("Same molecules, two worlds: left half = what you see, right half = what a fruit fly sees",
              x=0.02, ha="left", fontsize=13, color=INK, y=0.995)
-fig.text(0.02, 0.945, "Measured absorption spectra in sunlight, drawn as moderately coloured solutions. Fly side in false "
-         "colour: UV (Rh3/Rh4) → blue, blue (Rh5) → green, green (Rh6) → red. "
-         "ΔS = colour difference from white, in just-noticeable differences.", fontsize=8.5, color=INK2, ha="left")
+fig.text(0.02, 0.958, "Measured absorption spectra in sunlight, drawn as moderately coloured solutions. "
+         "ΔS = colour difference from white, in just-noticeable differences.\n"
+         "Fly side in false colour: UV (Rh3/Rh4) → blue, blue (Rh5) → green, green (Rh6) → red.",
+         fontsize=8.5, color=INK2, ha="left", va="top", linespacing=1.5)
 plt.tight_layout(rect=(0, 0, 1, 0.93))
 fig.savefig(f"{FIG}/01_hero_human_vs_fly.png", dpi=200, facecolor="white")
 plt.show()
