@@ -33,7 +33,7 @@ research paper, so please read the numbers below with the caveats further down i
 <p align="center">
   <img src="figures/04_absorption_sweep.gif" alt="An absorption band sweeping from 290 to 690 nm, with fly receptor and human cone responses" width="780">
 </p>
-<p align="center"><sub>A single absorption band slides from the UV into the red. <a href="figures/04_absorption_sweep.mp4">MP4 version</a></sub></p>
+<p align="center"><sub>A single idealised absorption band, at peak absorbance 1 like the molecules in the analysis, slides from the UV into the red. <a href="figures/04_absorption_sweep.mp4">MP4 version</a></sub></p>
 
 While the band sits in the UV, somewhere between 300 and 390 nm, you would see a perfectly clear, colourless filter. The fly's Rh3
 and Rh4 receptors, on the other hand, lose a big share of their light, and to the fly the same filter looks

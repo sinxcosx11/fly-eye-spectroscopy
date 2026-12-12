@@ -564,6 +564,7 @@ from IPython.display import Image, display
 
 centres = np.arange(290, 691, 5)
 SIG = 45 / 2.3548                                       # band FWHM 45 nm
+BAND_A = 1.0                                            # peak absorbance 1: the same scale as the analysis
 fly_S, hum_S = EYES["fly"]["S"], EYES["human"]["S"]
 
 fig = plt.figure(figsize=(10, 5.6), dpi=80)
@@ -606,11 +607,11 @@ fig.text(0.03, 0.905, "Blue lines: fruit-fly opsins (two in the UV). Dashed oran
 
 
 def frame(c):
-    A = 1.2 * np.exp(-0.5 * ((WL - c) / SIG) ** 2)
+    A = BAND_A * np.exp(-0.5 * ((WL - c) / SIG) ** 2)
     Tc = 10 ** (-A)[None, :]
     if band_artist[0] is not None:
         band_artist[0].remove()
-    band_artist[0] = axS.fill_between(WL, 0, A / 1.2, color="#6a4ce2", alpha=0.18, lw=0)
+    band_artist[0] = axS.fill_between(WL, 0, A / BAND_A, color="#6a4ce2", alpha=0.18, lw=0)
     qf, qh = catches(fly_S, Tc)[0], catches(hum_S, Tc)[0]
     for b, v in zip(bars, np.r_[(1 - qf) * 100, (1 - qh) * 100]):
         b.set_height(v)
@@ -618,7 +619,7 @@ def frame(c):
     disc_f.set_facecolor(fly_false_colour(qf[None, :])[0])
     t_h.set_text(f"you see  ·  ΔS {rnl(np.log(qh), OMEGA):.0f} JND")
     t_f.set_text(f"a fly sees  ·  ΔS {rnl(np.log(qf), OMEGA):.0f} JND")
-    title.set_text(f"A molecule absorbing at {c} nm")
+    title.set_text(f"An absorption band at {c} nm (peak absorbance 1)")
     return []
 
 
