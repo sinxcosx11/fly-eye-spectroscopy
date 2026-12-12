@@ -11,8 +11,8 @@
 <p align="center">
   <img src="figures/01_hero_human_vs_fly.png" alt="Fourteen molecules drawn as split discs: the human view on the left, the fruit-fly view on the right" width="920">
 </p>
-<p align="center"><sub>Fourteen real molecules. The left half of each disc is what you would see, the right half is what a fruit fly would see.<br>
-The fly side is false colour: a yellow tint there means the molecule soaks up UV light, which the fly notices and you don't.</sub></p>
+<p align="center"><sub>Fourteen real molecules, each drawn as a moderately coloured solution. The left half is the colour you would see,<br>
+the right half shows how the fly's receptors respond, in false colour (see <a href="#what-the-fly-side-really-shows">what the fly side really shows</a>).</sub></p>
 
 ---
 
@@ -82,8 +82,24 @@ For each molecule, the notebook:
    Osorio, measured in "just-noticeable differences";
 5. pulls each molecule's **structure** from PubChem and measures its conjugated system with RDKit.
 
-The fly view in the pictures is false colour, the same trick used for UV photography of flowers: UV is shown as
-blue, blue as green and green as red.
+## What the fly side really shows
+
+Nobody can show you what a fly actually experiences, and these pictures don't pretend to. The fly side is
+**false colour**, the same trick used for UV photographs of flowers. Each of the fly's receptor signals is shown on a
+channel we can see: UV (Rh3 and Rh4 together) as blue, blue (Rh5) as green and green (Rh6) as red. So a yellow
+tint on the fly side doesn't mean "the fly sees yellow". It means the molecule takes away UV light while leaving
+blue and green alone, something the fly can detect and you can't.
+
+What you *can* read from it:
+
+- If the fly side is white, the fly's receptors respond just as they would to plain light.
+- If two fly sides look different, the fly could most likely tell those molecules apart.
+- The ΔS numbers under each disc are the honest measure: how many just-noticeable steps the colour is away from
+  white, for each eye.
+
+What gets lost: the false colour squeezes five receptor types into three channels. The two UV receptors are averaged,
+and Rh1 (the broad receptor used mostly for motion) is left out, so some differences the fly could pick up don't
+show in the picture. The ΔS values do take all five receptors into account.
 
 ## Try it yourself
 
@@ -99,9 +115,12 @@ To run it locally, install the packages in `requirements.txt` and open `fly_eye_
 This is a simplified model, and it's worth being upfront about where it cuts corners:
 
 - The pigments are treated as **solutions in a cuvette**, not as real surfaces like petals or fruit skin.
-- Everything is drawn at **one fixed strength**, roughly a dilute solution. At that strength most flavonoids look
-  colourless to us, but some of them, quercetin for example, look pale yellow as a solid because the tail of their UV
-  band creeps into the violet. Anthracene, whose absorption stops just short of the visible, stays white either way.
+- **Concentration matters.** In the analysis every molecule's strongest band, wherever it is, is set to
+  absorbance 1, roughly a dilute solution. For flavonoids that strongest band sits deep in the UV (around 210 nm), so
+  their colour-relevant band near 370 nm comes out weaker. The hero figure is drawn a bit stronger, with the strongest
+  band between 300 and 700 nm set to absorbance 2. Even then flavonoids stay colourless to us, which matches real
+  solutions; as solids some of them, quercetin for example, look pale yellow because the tail of their UV band creeps
+  into the violet. Lycopene looks orange here, as it does in solution, rather than the deep red of a ripe tomato.
 - Every eye gets the **same receptor noise**, so the differences come purely from where the receptors are tuned.
 - The receptor curves are **standard templates**. Fly opsins actually use a slightly different chromophore, and the
   peak of the fly's Rh6 is still debated, which is why both values appear above.
