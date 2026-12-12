@@ -2,3 +2,6 @@
 data/
 .ipynb_checkpoints/
 __pycache__/
+
+# Local checkpoints of Colab runs (saved so a dropped Colab connection can resume)
+checkpoints/

@@ -41,30 +41,35 @@ distinctly coloured. Once the band moves into the visible range we both see colo
 
 ## What I found
 
-**Most flavonoids are an insect-only colour.** 157 of the 177 flavonoids in the dataset are visibly tinted to a fly
-but completely colourless to us. Flavonoids are what paint the UV "nectar guides" on many flowers, patterns that
-insects see and we don't, so it was nice to see that fall out of the data.
+**Most flavonoids are an insect-only colour.** 161 of the 177 flavonoids in the dataset are visibly tinted to a fly
+but completely colourless to us: a typical one sits about 10 just-noticeable steps away from white for the fly and
+0 for us. Flavonoids are what paint the UV "nectar guides" on many flowers, patterns that insects see and we don't, so
+it was nice to see that fall out of the data. Most of the remaining 16 (catechins, chromanes and the like) absorb so
+deep in the UV that even the fly barely notices them.
 
 **Chemistry decides where a molecule absorbs; biology decides who notices.** Molecules with longer conjugated
 π systems absorb further towards the red (Spearman ρ = 0.58 across 325 structures), the textbook rule you learn in
-organic chemistry. The molecules only a fly can see cluster around 336 nm, just below the edge of human vision.
+organic chemistry. The molecules only a fly can see cluster around 335 nm, just below the edge of human vision.
 
 <p align="center">
   <img src="figures/02_chemistry_map.png" alt="Conjugation size against absorption band, coloured by which eye can see the molecule" width="760">
 </p>
 
-**We get fooled far more often than flies do.** Out of 195,000 pairs of molecules that look coloured to at least one
-of the two eyes, 26,542 pairs look identical to a human but clearly different to a fly. Going the other way, only 20 pairs fool the fly but not us.
+**We get fooled far more often than flies do.** Out of about 201,000 pairs of molecules that look coloured to at
+least one of the two eyes, 28,309 pairs look identical to a human but clearly different to a fly. Going the other way,
+only 19 pairs fool the fly but not us.
 
 **A fly's eye works a bit like a small UV spectrometer.** Given only its five receptor signals, you can estimate where
-a molecule absorbs more accurately from the fly's eye than from our three cones in the UV (about 16 nm error versus
-20 nm), though not in the visible range. If you use the newer *in vivo* estimate for the fly's green receptor
-(Rh6 peaking near 600 nm instead of 508 nm), the fly comes out ahead across the whole range.
+a molecule absorbs more accurately from the fly's eye than from our three cones in the UV (about 17 nm error versus
+21 nm), though not in the visible range. The honeybee is even better in the UV (about 15 nm). If you use the newer
+*in vivo* estimate for the fly's green receptor (Rh6 peaking near 600 nm instead of 508 nm), the fly comes out ahead
+across the whole range.
 
-**Bees look better tuned to plant pigments than fruit flies.** I compared each real eye with 1,000 random eyes
-built from the same number of receptors. For telling plant pigments apart, the honeybee's receptor set lands in the
-90th percentile and the fruit fly's in the 75th. That fits their lifestyles: bees are pollinators, while fruit flies
-mostly care about rotting fruit and yeast.
+**Bees look a little better suited to plant pigments than fruit flies, but only a little.** I compared each real eye
+with 1,000 random eyes built from the same number of receptors. For telling plant pigments apart, the honeybee's
+receptor set lands in the 80th percentile and the fruit fly's in the 62nd. That fits their lifestyles (bees are
+pollinators, while fruit flies mostly care about rotting fruit and yeast), but one random eye in five still beats the
+real bee, so I wouldn't call either eye tuned to plant pigments on this evidence alone.
 
 <p align="center">
   <img src="figures/03_biology.png" alt="Left: error in recovering the absorption band for each eye. Middle and right: real opsin sets compared with random eyes" width="920">
@@ -74,7 +79,9 @@ mostly care about rotting fruit and yeast.
 
 For each molecule, the notebook:
 
-1. takes its **measured absorption spectrum** from the PhotochemCAD databases and scales it to a peak absorbance of 1;
+1. takes its **measured absorption spectrum** from the PhotochemCAD databases and scales it so that its strongest band
+   between 300 and 700 nm, the range where sunlight and all three eyes overlap, has an absorbance of 1 (molecules
+   with no band there keep their strongest band, deeper in the UV, at 1);
 2. shines **real midday sunlight** through it (an NREL solar spectrum);
 3. works out how much light each **photoreceptor** catches. For the fly that's Rh3, Rh4, Rh5, Rh1 and Rh6, for the
    bee its UV, blue and green receptors, and for us the S, M and L cones;
@@ -115,12 +122,17 @@ To run it locally, install the packages in `requirements.txt` and open `fly_eye_
 This is a simplified model, and it's worth being upfront about where it cuts corners:
 
 - The pigments are treated as **solutions in a cuvette**, not as real surfaces like petals or fruit skin.
-- **Concentration matters.** In the analysis every molecule's strongest band, wherever it is, is set to
-  absorbance 1, roughly a dilute solution. For flavonoids that strongest band sits deep in the UV (around 210 nm), so
-  their colour-relevant band near 370 nm comes out weaker. The hero figure is drawn a bit stronger, with the strongest
-  band between 300 and 700 nm set to absorbance 2. Even then flavonoids stay colourless to us, which matches real
-  solutions; as solids some of them, quercetin for example, look pale yellow because the tail of their UV band creeps
-  into the violet. Lycopene looks orange here, as it does in solution, rather than the deep red of a ripe tomato.
+- **Concentration matters.** Every molecule is compared at the concentration where its strongest band between 300
+  and 700 nm has absorbance 1, roughly a dilute solution, and the hero figure doubles that. This way flavonoids are
+  judged by their own band near 350 nm rather than by their much stronger band around 210 nm, which neither sunlight
+  nor eyes reach. The 145 molecules with no band in that range (mostly simple aromatics, plus flavonoids such as
+  catechins) keep their strongest band at absorbance 1. At these concentrations flavonoids stay colourless to us,
+  which matches real solutions; as solids some of them, quercetin for example, look pale yellow because the tail of
+  their UV band creeps into the violet. Lycopene looks orange here, as it does in solution, rather than the deep red
+  of a ripe tomato.
+- **An earlier version** scaled every molecule by its strongest band anywhere in its spectrum. Switching to the rule
+  above roughly doubled the flavonoids' colour differences for the fly and weakened the opsin comparison (the bee and
+  fly percentiles were 90th and 75th before), while the other conclusions stayed the same.
 - Every eye gets the **same receptor noise**, so the differences come purely from where the receptors are tuned.
 - The receptor curves are **standard templates**. Fly opsins actually use a slightly different chromophore, and the
   peak of the fly's Rh6 is still debated, which is why both values appear above.

@@ -122,6 +122,7 @@ solar_files = sorted(n for n in zs.namelist() if n.lower().endswith(".els.txt"))
 
 # %%
 # 2) Eyes, light and colour distance
+from scipy.signal import find_peaks
 # --- illuminant: measured midday sunlight (NREL Golden, CO; PhotochemCAD "Solar Spectra") ---
 sun_name = [n for n in solar_files if "Golden 1200 July 28" in n][0]
 sun = read_xy(zs.read(sun_name))
@@ -166,18 +167,31 @@ EYES = {
 OMEGA = 0.05     # receptor noise (Weber fraction), same for every receptor of every eye
 
 
-def absorbance(key):
-    """Each compound as a sample with peak absorbance 1 (10 % transmission at its strongest band)."""
+def sample_absorbance(key, lo=300, hi=700):
+    """Each compound as a solution whose strongest band in sunlight's range (300-700 nm) has absorbance 1.
+
+    A band is a peak at least 2 % as strong as the compound's strongest band, so baseline noise does not count.
+    This compares flavonoids at their own UV-A band rather than at their much stronger band near 210 nm, which
+    sunlight and eyes never reach. Compounds with no band in that range absorb only in the deep UV: they keep their
+    strongest band at absorbance 1, so only its edge reaches into sunlight. Returns the absorbance on the analysis
+    grid and the position of the band used (NaN if none)."""
     a = spectra[key]
-    A = a[:, 1] / a[:, 1].max()
+    top = a[:, 1].max()
+    y = np.convolve(np.pad(a[:, 1] / top, 2, mode="edge"), np.ones(5) / 5, mode="valid")
+    pk, _ = find_peaks(y, prominence=0.02)
+    pk = [p for p in pk if lo <= a[p, 0] <= hi]
+    best = max(pk, key=lambda p: y[p]) if pk else None
+    A = a[:, 1] / (top * y[best] if pk else top)
     out = np.interp(WL, a[:, 0], A)                    # below the measured range: edge value held (flag covers_uv)
     if A[-1] < 0.05:
         out[WL > a[-1, 0]] = 0.0                       # measured until the band ended -> no absorption beyond
-    return np.clip(out, 0, None)
+    return np.clip(out, 0, None), (a[best, 0] if pk else np.nan)
 
 
 keys = cmp.index.tolist()
-ABS = np.stack([absorbance(k) for k in keys])           # (compounds, wavelengths)
+ABS, band_nm = zip(*[sample_absorbance(k) for k in keys])
+ABS = np.stack(ABS)                                     # (compounds, wavelengths)
+cmp["band_used_nm"] = band_nm
 T = 10 ** (-ABS)
 
 
@@ -221,6 +235,10 @@ def fly_false_colour(q):
 
 RGB_human, RGB_fly = srgb(T), fly_false_colour(Q["fly"])
 print(f"Illuminant: {os.path.basename(sun_name)}  |  noise ω = {OMEGA}")
+has_band = cmp.band_used_nm.notna()
+print(f"{has_band.sum()} of {len(cmp)} compounds have a band between 300 and 700 nm and are scaled by it; the other "
+      f"{(~has_band).sum()} absorb only in the deep UV and keep their strongest band at absorbance 1")
+print(pd.crosstab(cmp.group, has_band.rename("band at 300-700 nm")).to_string())
 print(cmp.groupby("group")[["dS_fly", "dS_bee", "dS_human"]].median().round(1).to_string())
 
 # %%
@@ -230,7 +248,6 @@ try:
 except ImportError:
     subprocess.run([sys.executable, "-m", "pip", "install", "-q", "rdkit"], check=True)
 from rdkit import Chem, RDLogger
-from scipy.signal import find_peaks
 from scipy.stats import spearmanr
 from concurrent.futures import ThreadPoolExecutor
 RDLogger.DisableLog("rdApp.*")
@@ -431,12 +448,11 @@ hero = [(pick(n, g), n) for n, g in hero if pick(n, g)]
 pretty = {"all_trans-Retinal": "Retinal (all-trans)", "Gln-Bx": "Vulgaxanthin I", "Chl b": "Chlorophyll b",
           "Biliverdin_dimethyl_ester": "Biliverdin DME", "Methylene_blue": "Methylene blue",
           "Malachite_Green": "Malachite green"}
-# For display, each molecule is drawn as a moderately coloured solution: its strongest band inside the
-# visible + near-UV window (300-700 nm) is set to absorbance 2. (The analysis above uses peak absorbance 1 of the
-# strongest band anywhere in the measured spectrum, which for flavonoids lies in the deep UV around 210 nm.)
+# For display, each molecule is drawn as a moderately coloured solution: twice the concentration used in the
+# analysis, so its strongest band between 300 and 700 nm has absorbance 2 (1 % transmission).
 HERO_A = 2.0
 hi = [idx[k] for k, n in hero]
-Th = 10 ** (-HERO_A * ABS[hi] / ABS[hi].max(axis=1, keepdims=True))
+Th = 10 ** (-HERO_A * ABS[hi])
 qf_h, qh_h = catches(EYES["fly"]["S"], Th), catches(EYES["human"]["S"], Th)
 rgb_h, rgb_f = srgb(Th), fly_false_colour(qf_h)
 dsf_h, dsh_h = rnl(np.log(np.clip(qf_h, 1e-6, None)), OMEGA), rnl(np.log(np.clip(qh_h, 1e-6, None)), OMEGA)
@@ -512,15 +528,23 @@ for j, (col, lab, c) in enumerate([("MAE_UV_300_400", "UV band (300–400 nm)", 
 a1.set_xticks(x)
 a1.set_xticklabels(["fly", "fly\n(Rh6 at 600 nm)", "bee", "human"])
 a1.set_ylabel("error recovering the band position (nm)")
-a1.legend(frameon=False, fontsize=8.5)
+a1.set_ylim(0, dec.loc[eyes_b, ["MAE_UV_300_400", "MAE_vis_400_650"]].values.max() * 1.3)   # room for the legend
+a1.legend(frameon=False, fontsize=8.5, ncol=2, loc="upper center")
 a1.set_title("a) The eye as a spectrometer (lower = better)", loc="left", fontsize=11, color=INK)
 clean_axes(a1)
+
+
+def ordinal(v):
+    n = int(round(v))
+    return f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
 for ax, null, real, pct, ttl, note in [
-        (a2, null5, s_fly, pct5, "b) Fly opsins vs 1,000 random 5-opsin eyes", f"Rh6 at 600 nm: {pct600:.0f}th"),
+        (a2, null5, s_fly, pct5, "b) Fly opsins vs 1,000 random 5-opsin eyes", f"Rh6 at 600 nm: {ordinal(pct600)}"),
         (a3, null3, s_bee, pct3, "c) Bee opsins vs 1,000 random 3-opsin eyes", None)]:
     ax.hist(null, bins=30, color=C_NONE, edgecolor="white")
     ax.axvline(real, color=C_FLY, lw=2)
-    ax.annotate(f"real eye: {pct:.0f}th percentile" + (f"\n({note})" if note else ""),
+    ax.annotate(f"real eye: {ordinal(pct)} percentile" + (f"\n({note})" if note else ""),
                 xy=(real, ax.get_ylim()[1] * 0.97), xytext=(-8, 0), textcoords="offset points", ha="right", va="top",
                 fontsize=8.5, color=INK, bbox=dict(boxstyle="round,pad=0.3", fc="white", ec="none", alpha=0.9))
     ax.set_xlabel("median colour difference between plant pigments (JND)")
@@ -622,25 +646,28 @@ for f in sorted(glob.glob(f"{FIG}/0*")):
 # ## Findings
 #
 # **Data:** 735 compounds with measured absorption spectra: 397 plant pigments (177 flavonoids, 44 carotenoids,
-# 24 betaxanthins, 152 chlorophylls) and 338 dyes/common compounds; 405 matched to a PubChem structure.
+# 24 betaxanthins, 152 chlorophylls) and 338 dyes/common compounds; 405 matched to a PubChem structure. 590 compounds
+# are scaled so their strongest band between 300 and 700 nm has absorbance 1; the other 145 have no band there (they
+# absorb only in the deep UV) and keep their strongest band at absorbance 1.
 #
 # 1. **Chemistry decides the colour, biology decides who sees it.** The size of the conjugated π system tracks the
 #    lowest-energy absorption band (Spearman ρ = 0.58, n = 325, p ≈ 10⁻³⁰). Compounds whose colour only a fly can see
-#    absorb at a median of **336 nm** (IQR 314 to 359 nm), just below the ~390 nm edge of human vision.
-# 2. **Flavonoids are an insect-only colour.** 157 of 177 flavonoids (89 %) are coloured to a fly (≥ 1 JND from white)
-#    but invisible to us (median ΔS: fly 4.8, bee 4.7, human 0.0). Carotenoids and betaxanthins are coloured for
+#    absorb at a median of **335 nm** (IQR 312 to 356 nm), just below the ~390 nm edge of human vision.
+# 2. **Flavonoids are an insect-only colour.** 161 of 177 flavonoids (91 %) are coloured to a fly (≥ 1 JND from white)
+#    but invisible to us (median ΔS: fly 10.6, bee 10.0, human 0.0). Carotenoids and betaxanthins are coloured for
 #    everyone; 6 blue dyes (e.g. methylene blue) are the reverse: coloured for us, nearly invisible to a fly.
-# 3. **Fly metamers are rare, human metamers are everywhere.** Of 195,000 pairs of visible compounds, **26,542** look
-#    identical to humans but clearly different to a fly (2,651 even when both are coloured for us); only **20** pairs
+# 3. **Fly metamers are rare, human metamers are everywhere.** Of 201,295 pairs of visible compounds, **28,309** look
+#    identical to humans but clearly different to a fly (2,574 even when both are coloured for us); only **19** pairs
 #    show the opposite.
 # 4. **The fly eye is a UV spectrometer.** Recovering a molecule's band position from receptor signals (k-NN, 5-fold CV),
-#    the fly beats humans in the UV (mean error 16.5 vs 20.3 nm) but not in the visible (34.0 vs 26.5 nm). With Rh6 at
-#    its *in vivo* peak (~600 nm) the fly becomes the best overall (11.8 / 24.5 nm).
-# 5. **Bees, not fruit flies, look tuned to plant pigments.** For discriminating the 397 plant pigments, the honeybee
-#    opsin set ranks at the **90th percentile** of 1,000 random 3-opsin eyes, the fruit fly set at the **75th** of random
-#    5-opsin eyes, consistent with the bee being a pollinator and *Drosophila* a fruit/yeast feeder.
+#    the fly beats humans in the UV (mean error 17.2 vs 21.0 nm; the bee does best, 14.5 nm) but not in the visible
+#    (32.5 vs 27.7 nm). With Rh6 at its *in vivo* peak (~600 nm) the fly becomes the best overall (11.2 / 24.5 nm).
+# 5. **No strong sign of opsin tuning to plant pigments.** For discriminating the 397 plant pigments, the honeybee
+#    opsin set ranks at the **80th percentile** of 1,000 random 3-opsin eyes and the fruit fly set at the **62nd** of
+#    random 5-opsin eyes. The bee ranks higher, as a pollinator might, but one random eye in five still beats it.
 #
-# **Limitations:** pigments are modelled in solution (transmission, peak absorbance 1), not as surfaces such as petals;
+# **Limitations:** pigments are modelled in solution (transmission; strongest band between 300 and 700 nm at
+# absorbance 1), not as surfaces such as petals;
 # equal receptor noise (ω = 0.05) for every eye; Govardovskii A1 templates (fly opsins use 3-hydroxyretinal) and an
 # approximate Rh1 UV sensitiser; the colour model is receptor-noise-limited, not yet the connectome colour circuit;
 # band detection and PubChem name matching are heuristic.
